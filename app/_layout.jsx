@@ -1,41 +1,92 @@
-
-
+// app/_layout.jsx
 
 import { Slot, router, useRootNavigationState } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 import { supabase } from '../lib/supabase';
 
 export default function RootLayout() {
-  const [ready, setReady] = useState(false);
-  const [target, setTarget] = useState(null); // route cible
-  const navigationState = useRootNavigationState();
+  const [ready,     setReady]   = useState(false);
+  const targetRef               = useRef(null);
+  const didRedirect             = useRef(false);
+  const navigationState         = useRootNavigationState();
 
   useEffect(() => {
-    const { data: listener } = supabase.auth.onAuthStateChange(async (_event, session) => {
-      if (!session) {
-        setTarget('/auth');
-      } else {
-        const { data } = await supabase
-          .from('users')
-          .select('role')
-          .eq('id', session.user.id)
-          .single();
-
-        const role = data?.role ?? 'client';
-        setTarget(role === 'provider' ? '/provider-home' : '/');
+    // Timeout sécurité 8s
+    const timeout = setTimeout(() => {
+      if (!ready) {
+        targetRef.current = '/auth';
+        setReady(true);
       }
-      setReady(true);
-    });
+    }, 8000);
 
-    return () => listener.subscription.unsubscribe();
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(
+      async (event, session) => {
+        clearTimeout(timeout);
+        console.log('[Layout] event:', event);
+
+        // Réinitialise à chaque changement d'état
+        didRedirect.current = false;
+
+        if (!session) {
+          // Pas connecté → page auth
+          targetRef.current = '/auth';
+          setReady(r => { if (!r) return true; return r; });
+          // Force re-render pour déclencher la redirection
+          setReady(true);
+          return;
+        }
+
+        // Connecté → lire le rôle
+        try {
+          // Essaie table "users" d'abord
+          let role = 'client';
+          const { data: u } = await supabase
+            .from('users')
+            .select('role')
+            .eq('id', session.user.id)
+            .maybeSingle();
+
+          if (u?.role) {
+            role = u.role;
+          } else {
+            // Fallback table "profiles"
+            const { data: p } = await supabase
+              .from('profiles')
+              .select('role')
+              .eq('id', session.user.id)
+              .maybeSingle();
+            if (p?.role) role = p.role;
+          }
+
+          console.log('[Layout] role:', role);
+          // ✅ client → /index   |   provider → /provider-home
+          targetRef.current = role === 'provider' ? '/provider-home' : '/';
+        } catch (e) {
+          console.warn('[Layout] erreur rôle:', e);
+          targetRef.current = '/';
+        }
+
+        setReady(true);
+      }
+    );
+
+    return () => {
+      subscription.unsubscribe();
+      clearTimeout(timeout);
+    };
   }, []);
 
-  // Attend que le navigateur soit prêt ET qu'on ait une cible
+  // Redirige quand navigateur prêt + cible définie
   useEffect(() => {
-    if (!navigationState?.key || !target) return;
-    router.replace(target);
-  }, [navigationState?.key, target]);
+    if (!navigationState?.key)   return;
+    if (!targetRef.current)      return;
+    if (didRedirect.current)     return;
+
+    didRedirect.current = true;
+    console.log('[Layout] → redirect to:', targetRef.current);
+    router.replace(targetRef.current);
+  }, [navigationState?.key, ready]);
 
   if (!ready) {
     return (
@@ -47,6 +98,85 @@ export default function RootLayout() {
 
   return <Slot />;
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// import { Slot, router, useRootNavigationState } from 'expo-router';
+// import { useEffect, useState } from 'react';
+// import { ActivityIndicator, View } from 'react-native';
+// import { supabase } from '../lib/supabase';
+
+// export default function RootLayout() {
+//   const [ready, setReady] = useState(false);
+//   const [target, setTarget] = useState(null); // route cible
+//   const navigationState = useRootNavigationState();
+
+//   useEffect(() => {
+//     const { data: listener } = supabase.auth.onAuthStateChange(async (_event, session) => {
+//       if (!session) {
+//         setTarget('/auth');
+//       } else {
+//         const { data } = await supabase
+//           .from('users')
+//           .select('role')
+//           .eq('id', session.user.id)
+//           .single();
+
+//         const role = data?.role ?? 'client';
+//         setTarget(role === 'provider' ? '/provider-home' : '/');
+//       }
+//       setReady(true);
+//     });
+
+//     return () => listener.subscription.unsubscribe();
+//   }, []);
+
+//   // Attend que le navigateur soit prêt ET qu'on ait une cible
+//   useEffect(() => {
+//     if (!navigationState?.key || !target) return;
+//     router.replace(target);
+//   }, [navigationState?.key, target]);
+
+//   if (!ready) {
+//     return (
+//       <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#fff' }}>
+//         <ActivityIndicator size="large" color="#2D7A4F" />
+//       </View>
+//     );
+//   }
+
+//   return <Slot />;
+// }
 
 
 

@@ -1,42 +1,40 @@
 
 
+// app/index.tsx — Accueil CLIENT uniquement
+// Accessible seulement si role === 'client'
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// app/index.tsx — Accueil CLIENT
-import { Feather, Ionicons } from '@expo/vector-icons';
+import { Feather, Ionicons, MaterialIcons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { SafeAreaView, ScrollView, StatusBar, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import {
+  SafeAreaView, ScrollView, StatusBar,
+  StyleSheet, Text, TouchableOpacity, View,
+} from 'react-native';
 import { AppHeader, BottomNav, GREEN, HelloCard, WHITE } from '../components/AppShell';
 import { useAppShell } from '../hooks/useAppShell';
 
 export default function HomeScreen() {
   const { isDark, toggleTheme, profile, prenom, handleLogout } = useAppShell();
 
-  const bg      = isDark ? '#121212' : '#f5f5f5';
-  const cardBg  = isDark ? '#1E1E1E' : WHITE;
-  const textCol = isDark ? '#ffffff' : '#222222';
-  const subCol  = isDark ? '#aaaaaa' : '#888888';
+  const bg     = isDark ? '#121212' : '#f5f5f5';
+  const cardBg = isDark ? '#1E1E1E' : WHITE;
+  const textCol = isDark ? '#fff'   : '#222';
 
   return (
     <SafeAreaView style={[s.safe, { backgroundColor: bg }]}>
       <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
-      <AppHeader profile={profile} isDark={isDark} onToggleTheme={toggleTheme} onLogout={handleLogout} />
 
-      <ScrollView style={{ flex: 1, paddingHorizontal: 16, paddingTop: 16, backgroundColor: bg }} showsVerticalScrollIndicator={false}>
+      <AppHeader
+        profile={profile}
+        isDark={isDark}
+        onToggleTheme={toggleTheme}
+        onLogout={handleLogout}
+      />
 
+      <ScrollView
+        style={{ flex: 1, paddingHorizontal: 16, paddingTop: 16, backgroundColor: bg }}
+        showsVerticalScrollIndicator={false}
+      >
+        {/* Bonjour */}
         <HelloCard prenom={prenom} isDark={isDark} />
 
         {/* Trouver un prestataire */}
@@ -54,10 +52,18 @@ export default function HomeScreen() {
         <Text style={[s.sectionTitle, { color: textCol }]}>Nos services</Text>
         <Text style={[s.sectionSub, { color: GREEN }]}>Choisissez votre prestation</Text>
         <View style={s.catRow}>
-          {[{ icon: '✂️', label: 'Coiffure' }, { icon: '💄', label: 'Maquillage' }, { icon: '💅', label: 'Manucure' }].map((cat) => (
-            <TouchableOpacity key={cat.label} style={[s.catCard, { backgroundColor: cardBg }]} onPress={() => router.push('/rechercher' as any)}>
-              <Text style={s.catIcon}>{cat.icon}</Text>
-              <Text style={[s.catLabel, { color: textCol }]}>{cat.label}</Text>
+          {[
+            { icon: 'content-cut',              label: 'Coiffure' },
+            { icon: 'face-retouching-natural',  label: 'Maquillage' },
+            { icon: 'back-hand',                label: 'Manucure' },
+          ].map((cat) => (
+            <TouchableOpacity
+              key={cat.label}
+              style={[s.catCard, { backgroundColor: cardBg }]}
+              onPress={() => router.push('/rechercher' as any)}
+            >
+              <MaterialIcons name={cat.icon as any} size={30} color={GREEN} />
+              <Text style={[s.catLabel, { color: textCol, marginTop: 8 }]}>{cat.label}</Text>
             </TouchableOpacity>
           ))}
         </View>
@@ -66,10 +72,19 @@ export default function HomeScreen() {
         <Text style={[s.sectionTitle, { color: textCol }]}>Prestataires recommandés</Text>
         <Text style={[s.sectionSub, { color: GREEN }]}>Découvrez nos prestataires disponibles</Text>
         <View style={s.coifRow}>
-          {[{ nom: 'Homina', ville: 'Cluses' }, { nom: 'Atelier Ohin', ville: 'Bry-sur-Marne' }].map((p, i) => (
-            <TouchableOpacity key={i} style={[s.coifCard, { backgroundColor: cardBg }]} onPress={() => router.push('/rechercher' as any)}>
+          {[
+            { nom: 'Homina',       ville: 'Cluses' },
+            { nom: 'Atelier Ohin', ville: 'Bry-sur-Marne' },
+          ].map((p, i) => (
+            <TouchableOpacity
+              key={i}
+              style={[s.coifCard, { backgroundColor: cardBg }]}
+              onPress={() => router.push('/rechercher' as any)}
+            >
               <View style={s.coifAvatarWrap}>
-                <View style={s.coifAvatar}><Ionicons name="person" size={32} color="#ccc" /></View>
+                <View style={s.coifAvatar}>
+                  <Ionicons name="person" size={32} color="#ccc" />
+                </View>
                 <View style={s.online} />
               </View>
               <Text style={[s.coifName, { color: textCol }]}>{p.nom}</Text>
@@ -114,7 +129,6 @@ const s = StyleSheet.create({
   sectionSub:     { fontSize: 13, marginBottom: 14 },
   catRow:         { flexDirection: 'row', gap: 12, marginBottom: 20 },
   catCard:        { flex: 1, borderRadius: 16, paddingVertical: 18, alignItems: 'center', shadowColor: '#000', shadowOpacity: 0.05, shadowRadius: 6, shadowOffset: { width: 0, height: 2 }, elevation: 2 },
-  catIcon:        { fontSize: 28, marginBottom: 6 },
   catLabel:       { fontSize: 12, fontWeight: '600' },
   coifRow:        { flexDirection: 'row', gap: 12, marginBottom: 14 },
   coifCard:       { flex: 1, borderRadius: 16, padding: 16, alignItems: 'center', shadowColor: '#000', shadowOpacity: 0.05, shadowRadius: 6, shadowOffset: { width: 0, height: 2 }, elevation: 2 },
@@ -128,6 +142,163 @@ const s = StyleSheet.create({
   voirTout:       { fontSize: 13, color: GREEN, fontWeight: '600' },
   aucun:          { textAlign: 'center', color: '#aaa', fontSize: 14, paddingVertical: 8 },
 });
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// // app/index.tsx — Accueil CLIENT
+// import { MaterialIcons } from '@expo/vector-icons';
+
+// import { Feather, Ionicons } from '@expo/vector-icons';
+// import { router } from 'expo-router';
+// import { SafeAreaView, ScrollView, StatusBar, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+// import { AppHeader, BottomNav, GREEN, HelloCard, WHITE } from '../components/AppShell';
+// import { useAppShell } from '../hooks/useAppShell';
+
+// export default function HomeScreen() {
+//   const { isDark, toggleTheme, profile, prenom, handleLogout } = useAppShell();
+
+//   const bg      = isDark ? '#121212' : '#f5f5f5';
+//   const cardBg  = isDark ? '#1E1E1E' : WHITE;
+//   const textCol = isDark ? '#ffffff' : '#222222';
+//   const subCol  = isDark ? '#aaaaaa' : '#888888';
+
+//   return (
+//     <SafeAreaView style={[s.safe, { backgroundColor: bg }]}>
+//       <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
+//       <AppHeader profile={profile} isDark={isDark} onToggleTheme={toggleTheme} onLogout={handleLogout} />
+
+//       <ScrollView style={{ flex: 1, paddingHorizontal: 16, paddingTop: 16, backgroundColor: bg }} showsVerticalScrollIndicator={false}>
+
+//         <HelloCard prenom={prenom} isDark={isDark} />
+
+//         {/* Trouver un prestataire */}
+//         <View style={[s.card, { backgroundColor: cardBg }]}>
+//           <View style={s.row}>
+//             <Feather name="search" size={18} color={textCol} style={{ marginRight: 8 }} />
+//             <Text style={[s.cardTitle, { color: textCol }]}>Trouver un Prestataire</Text>
+//           </View>
+//           <TouchableOpacity style={s.greenBtn} onPress={() => router.push('/rechercher' as any)}>
+//             <Text style={s.greenBtnText}>Commencer la recherche</Text>
+//           </TouchableOpacity>
+//         </View>
+
+//         {/* Catégories */}
+//         <Text style={[s.sectionTitle, { color: textCol }]}>Nos services</Text>
+//         <Text style={[s.sectionSub, { color: GREEN }]}>Choisissez votre prestation</Text>
+//         <View style={s.catRow}>
+//          {[
+//   { icon: 'content-cut', label: 'Coiffure' },
+//   { icon: 'face-retouching-natural', label: 'Maquillage' },
+//   { icon: 'back-hand', label: 'Manucure' },
+// ].map((cat) => (
+//   <TouchableOpacity
+//     key={cat.label}
+//     style={[s.catCard, { backgroundColor: cardBg }]}
+//     onPress={() => router.push('/rechercher' as any)}
+//   >
+//     <MaterialIcons name={cat.icon as any} size={30} color={GREEN} />
+//     <Text style={[s.catLabel, { color: textCol, marginTop: 8 }]}>
+//       {cat.label}
+//     </Text>
+//   </TouchableOpacity>
+// ))}
+
+//         </View>
+
+//         {/* Prestataires recommandés */}
+//         <Text style={[s.sectionTitle, { color: textCol }]}>Prestataires recommandés</Text>
+//         <Text style={[s.sectionSub, { color: GREEN }]}>Découvrez nos prestataires disponibles</Text>
+//         <View style={s.coifRow}>
+//           {[{ nom: 'Homina', ville: 'Cluses' }, { nom: 'Atelier Ohin', ville: 'Bry-sur-Marne' }].map((p, i) => (
+//             <TouchableOpacity key={i} style={[s.coifCard, { backgroundColor: cardBg }]} onPress={() => router.push('/rechercher' as any)}>
+//               <View style={s.coifAvatarWrap}>
+//                 <View style={s.coifAvatar}><Ionicons name="person" size={32} color="#ccc" /></View>
+//                 <View style={s.online} />
+//               </View>
+//               <Text style={[s.coifName, { color: textCol }]}>{p.nom}</Text>
+//               <View style={s.locRow}>
+//                 <Ionicons name="location-outline" size={12} color="#aaa" />
+//                 <Text style={s.locText}>{p.ville}</Text>
+//               </View>
+//             </TouchableOpacity>
+//           ))}
+//         </View>
+
+//         {/* Rendez-vous récents */}
+//         <View style={[s.card, { backgroundColor: cardBg, marginTop: 4 }]}>
+//           <View style={s.rdvTop}>
+//             <View style={s.row}>
+//               <Feather name="calendar" size={18} color={textCol} style={{ marginRight: 8 }} />
+//               <Text style={[s.cardTitle, { color: textCol }]}>Rendez-vous récents</Text>
+//             </View>
+//             <TouchableOpacity onPress={() => router.push('/rendez-vous' as any)}>
+//               <Text style={s.voirTout}>Voir tout</Text>
+//             </TouchableOpacity>
+//           </View>
+//           <Text style={s.aucun}>Aucun rendez-vous à venir</Text>
+//         </View>
+
+//         <View style={{ height: 20 }} />
+//       </ScrollView>
+
+//       <BottomNav active="index" isDark={isDark} />
+//     </SafeAreaView>
+//   );
+// }
+
+// const s = StyleSheet.create({
+//   safe:           { flex: 1 },
+//   card:           { borderRadius: 16, padding: 16, marginBottom: 14, shadowColor: '#000', shadowOpacity: 0.05, shadowRadius: 6, shadowOffset: { width: 0, height: 2 }, elevation: 2 },
+//   row:            { flexDirection: 'row', alignItems: 'center' },
+//   cardTitle:      { fontSize: 16, fontWeight: '700' },
+//   greenBtn:       { backgroundColor: GREEN, borderRadius: 30, paddingVertical: 14, alignItems: 'center', marginTop: 14 },
+//   greenBtnText:   { color: '#fff', fontSize: 15, fontWeight: '600' },
+//   sectionTitle:   { fontSize: 18, fontWeight: '800', marginBottom: 4 },
+//   sectionSub:     { fontSize: 13, marginBottom: 14 },
+//   catRow:         { flexDirection: 'row', gap: 12, marginBottom: 20 },
+//   catCard:        { flex: 1, borderRadius: 16, paddingVertical: 18, alignItems: 'center', shadowColor: '#000', shadowOpacity: 0.05, shadowRadius: 6, shadowOffset: { width: 0, height: 2 }, elevation: 2 },
+//   catIcon:        { fontSize: 28, marginBottom: 6 },
+//   catLabel:       { fontSize: 12, fontWeight: '600' },
+//   coifRow:        { flexDirection: 'row', gap: 12, marginBottom: 14 },
+//   coifCard:       { flex: 1, borderRadius: 16, padding: 16, alignItems: 'center', shadowColor: '#000', shadowOpacity: 0.05, shadowRadius: 6, shadowOffset: { width: 0, height: 2 }, elevation: 2 },
+//   coifAvatarWrap: { position: 'relative', marginBottom: 10 },
+//   coifAvatar:     { width: 72, height: 72, borderRadius: 36, backgroundColor: '#e8e8e8', alignItems: 'center', justifyContent: 'center' },
+//   online:         { position: 'absolute', bottom: 2, right: 2, width: 14, height: 14, borderRadius: 7, backgroundColor: GREEN, borderWidth: 2, borderColor: '#fff' },
+//   coifName:       { fontSize: 13, fontWeight: '700', textAlign: 'center', marginBottom: 6 },
+//   locRow:         { flexDirection: 'row', alignItems: 'center', gap: 2 },
+//   locText:        { fontSize: 12, color: '#888' },
+//   rdvTop:         { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 },
+//   voirTout:       { fontSize: 13, color: GREEN, fontWeight: '600' },
+//   aucun:          { textAlign: 'center', color: '#aaa', fontSize: 14, paddingVertical: 8 },
+// });
 
 
 
